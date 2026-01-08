@@ -56,6 +56,76 @@
       <span th:unless="${currentPage < totalPages}" th:title="#{last}" class="fa fa-fast-forward"></span>
     </span>
   </div>
+
+  <!-- Alex Easter Egg -->
+  <script th:if="${searchedPetName != null && searchedPetName.toLowerCase() == 'alex'}">
+    // Easter egg when searching for pet named Alex
+    (function() {
+      const body = document.body;
+      const originalBg = body.style.background;
+      
+      // Create confetti effect
+      function createConfetti() {
+        const confetti = document.createElement('div');
+        confetti.style.position = 'fixed';
+        confetti.style.width = '10px';
+        confetti.style.height = '10px';
+        confetti.style.backgroundColor = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff'][Math.floor(Math.random() * 5)];
+        confetti.style.left = Math.random() * window.innerWidth + 'px';
+        confetti.style.top = '-10px';
+        confetti.style.borderRadius = '50%';
+        confetti.style.zIndex = '9999';
+        confetti.style.pointerEvents = 'none';
+        document.body.appendChild(confetti);
+        
+        let position = -10;
+        const interval = setInterval(() => {
+          position += 5;
+          confetti.style.top = position + 'px';
+          if (position > window.innerHeight) {
+            clearInterval(interval);
+            confetti.remove();
+          }
+        }, 20);
+      }
+      
+      // Show message
+      const message = document.createElement('div');
+      message.innerHTML = '🎉 You found Alex! 🎉';
+      message.style.position = 'fixed';
+      message.style.top = '50%';
+      message.style.left = '50%';
+      message.style.transform = 'translate(-50%, -50%)';
+      message.style.fontSize = '48px';
+      message.style.fontWeight = 'bold';
+      message.style.color = '#ff6b6b';
+      message.style.textShadow = '2px 2px 4px rgba(0,0,0,0.3)';
+      message.style.zIndex = '10000';
+      message.style.animation = 'bounce 1s infinite';
+      document.body.appendChild(message);
+      
+      // Add bounce animation
+      const style = document.createElement('style');
+      style.textContent = `
+        @keyframes bounce {
+          0%, 100% { transform: translate(-50%, -50%) scale(1); }
+          50% { transform: translate(-50%, -50%) scale(1.1); }
+        }
+      `;
+      document.head.appendChild(style);
+      
+      // Create multiple confetti
+      for (let i = 0; i < 50; i++) {
+        setTimeout(() => createConfetti(), i * 50);
+      }
+      
+      // Remove message after 3 seconds
+      setTimeout(() => {
+        message.remove();
+      }, 3000);
+    })();
+  </script>
+
 </body>
 
 </html>

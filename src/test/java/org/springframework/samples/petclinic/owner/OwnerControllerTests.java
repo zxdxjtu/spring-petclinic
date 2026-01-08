@@ -248,4 +248,53 @@ class OwnerControllerTests {
 			.andExpect(flash().attributeExists("error"));
 	}
 
+	@Test
+	void testProcessFindFormByPetName() throws Exception {
+		Owner george = george();
+		Page<Owner> tasks = new PageImpl<>(List.of(george, new Owner()));
+		when(this.owners.findByPetsNameContaining(eq("Max"), any(Pageable.class))).thenReturn(tasks);
+		mockMvc.perform(get("/owners?page=1").param("petName", "Max"))
+			.andExpect(status().isOk())
+			.andExpect(view().name("owners/ownersList"));
+	}
+
+	@Test
+	void testProcessFindFormByPetNameSingleResult() throws Exception {
+		Owner george = george();
+		Page<Owner> tasks = new PageImpl<>(List.of(george));
+		when(this.owners.findByPetsNameContaining(eq("Max"), any(Pageable.class))).thenReturn(tasks);
+		mockMvc.perform(get("/owners?page=1").param("petName", "Max"))
+			.andExpect(status().is3xxRedirection())
+			.andExpect(view().name("redirect:/owners/" + TEST_OWNER_ID));
+	}
+
+	@Test
+	void testProcessFindFormByPetNameNoResults() throws Exception {
+		Page<Owner> tasks = new PageImpl<>(List.of());
+		when(this.owners.findByPetsNameContaining(eq("Unknown"), any(Pageable.class))).thenReturn(tasks);
+		mockMvc.perform(get("/owners?page=1").param("petName", "Unknown"))
+			.andExpect(status().isOk())
+			.andExpect(model().attributeHasFieldErrors("owner", "lastName"))
+			.andExpect(view().name("owners/findOwners"));
+	}
+
+	@Test
+	void testProcessFindFormByLastNameAndPetName() throws Exception {
+		Owner george = george();
+		Page<Owner> tasks = new PageImpl<>(List.of(george));
+		when(this.owners.findByLastNameStartingWithAndPetsNameContaining(eq("Franklin"), eq("Max"),
+				any(Pageable.class)))
+			.thenReturn(tasks);
+		mockMvc.perform(get("/owners?page=1").param("lastName", "Franklin").param("petName", "Max"))
+			.andExpect(status().is3xxRedirection())
+			.andExpect(view().name("redirect:/owners/" + TEST_OWNER_ID));
+	}
+
+	@Test
+	void testProcessFindFormBothEmpty() throws Exception {
+		Page<Owner> tasks = new PageImpl<>(List.of(george(), new Owner()));
+		when(this.owners.findByLastNameStartingWith(eq(""), any(Pageable.class))).thenReturn(tasks);
+		mockMvc.perform(get("/owners?page=1")).andExpect(status().isOk()).andExpect(view().name("owners/ownersList"));
+	}
+
 }
