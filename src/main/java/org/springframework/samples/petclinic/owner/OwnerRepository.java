@@ -45,6 +45,26 @@ public interface OwnerRepository extends JpaRepository<Owner, Integer> {
 	Page<Owner> findByLastNameStartingWith(String lastName, Pageable pageable);
 
 	/**
+	 * Retrieve {@link Owner}s from the data store by pet name, returning all owners whose
+	 * pets' names <i>contain</i> the given name.
+	 * @param petName Value to search for in pet names
+	 * @param pageable Pagination information
+	 * @return a Page of matching {@link Owner}s (or an empty Page if none found)
+	 */
+	Page<Owner> findByPetsNameContaining(String petName, Pageable pageable);
+
+	/**
+	 * Retrieve {@link Owner}s from the data store by last name and pet name, returning
+	 * all owners whose last name <i>starts</i> with the given lastName and whose pets'
+	 * names <i>contain</i> the given petName.
+	 * @param lastName Value to search for in owner's last name
+	 * @param petName Value to search for in pet names
+	 * @param pageable Pagination information
+	 * @return a Page of matching {@link Owner}s (or an empty Page if none found)
+	 */
+	Page<Owner> findByLastNameStartingWithAndPetsNameContaining(String lastName, String petName, Pageable pageable);
+
+	/**
 	 * Retrieve an {@link Owner} from the data store by id.
 	 * <p>
 	 * This method returns an {@link Optional} containing the {@link Owner} if found. If

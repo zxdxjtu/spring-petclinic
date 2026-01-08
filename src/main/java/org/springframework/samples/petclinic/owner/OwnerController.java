@@ -92,19 +92,29 @@ class OwnerController {
 	}
 
 	@GetMapping("/owners")
-	public String processFindForm(@RequestParam(defaultValue = "1") int page, Owner owner, BindingResult result,
-			Model model) {
+	public String processFindForm(@RequestParam(defaultValue = "1") int page,
+			@RequestParam(required = false) String petName, Owner owner, BindingResult result, Model model) {
 		// allow parameterless GET request for /owners to return all records
 		String lastName = owner.getLastName();
 		if (lastName == null) {
 			lastName = ""; // empty string signifies broadest possible search
 		}
 
-		// find owners by last name
-		Page<Owner> ownersResults = findPaginatedForOwnersLastName(page, lastName);
+		// Normalize petName
+		if (petName == null) {
+			petName = "";
+		}
+
+		// find owners by last name and/or pet name
+		Page<Owner> ownersResults = findPaginatedOwners(page, lastName, petName);
 		if (ownersResults.isEmpty()) {
 			// no owners found
-			result.rejectValue("lastName", "notFound", "not found");
+			if (!petName.isEmpty()) {
+				result.rejectValue("lastName", "notFound", "not found");
+			}
+			else {
+				result.rejectValue("lastName", "notFound", "not found");
+			}
 			return "owners/findOwners";
 		}
 
@@ -115,6 +125,10 @@ class OwnerController {
 		}
 
 		// multiple owners found
+		// Add petName to model for potential Alex easter egg
+		if (petName != null && !petName.isEmpty()) {
+			model.addAttribute("searchedPetName", petName);
+		}
 		return addPaginationModel(page, model, ownersResults);
 	}
 
@@ -125,6 +139,28 @@ class OwnerController {
 		model.addAttribute("totalItems", paginated.getTotalElements());
 		model.addAttribute("listOwners", listOwners);
 		return "owners/ownersList";
+	}
+
+	private Page<Owner> findPaginatedOwners(int page, String lastname, String petName) {
+		int pageSize = 5;
+		Pageable pageable = PageRequest.of(page - 1, pageSize);
+
+		// Determine which query method to use based on parameters
+		boolean hasLastName = lastname != null && !lastname.isEmpty();
+		boolean hasPetName = petName != null && !petName.isEmpty();
+
+		if (hasLastName && hasPetName) {
+			// Both parameters provided
+			return owners.findByLastNameStartingWithAndPetsNameContaining(lastname, petName, pageable);
+		}
+		else if (hasPetName) {
+			// Only pet name provided
+			return owners.findByPetsNameContaining(petName, pageable);
+		}
+		else {
+			// Only last name provided or both empty
+			return owners.findByLastNameStartingWith(lastname, pageable);
+		}
 	}
 
 	private Page<Owner> findPaginatedForOwnersLastName(int page, String lastname) {
